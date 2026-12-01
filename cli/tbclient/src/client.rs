@@ -7,7 +7,7 @@ use crate::ffi::{
 };
 
 /// The client release this crate speaks, and the version of `Vendor/tigerbeetle`.
-pub const CLIENT_VERSION: &str = "0.17.9";
+pub const CLIENT_VERSION: &str = "0.18.0";
 
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(10);
 
