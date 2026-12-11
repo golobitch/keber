@@ -50,8 +50,8 @@ mismatch surfaces as a refusal to connect rather than as wrong data.
 
 | Deliverable | Version lives in | Tag | tb_client | TigerBeetle server |
 | ----------- | ---------------- | --- | --------- | ------------------ |
-| macOS app | `ui/project.yml` | `ui-v0.0.x` | 0.17.9 | 0.17.9 |
-| Terminal UI | `cli/Cargo.toml` | `cli-v0.0.x` | 0.17.9 | 0.17.9 |
+| macOS app | `ui/project.yml` | `ui-v0.0.x` | 0.18.1 | 0.18.1 |
+| Terminal UI | `cli/Cargo.toml` | `cli-v0.0.x` | 0.18.1 | 0.18.1 |
 | Website | — | deploys on merge | — | — |
 
 Both front ends are pinned to the same vendored client, and each has a test that fails when its
