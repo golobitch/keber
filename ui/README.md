@@ -25,7 +25,7 @@ The TigerBeetle client is compiled into the app and must be compatible with the 
 
 | Keber | tb_client | TigerBeetle server |
 | -------------------- | --------- | ------------------ |
-| 0.0.x                | 0.17.9    | 0.17.9             |
+| 0.0.x                | 0.18.1    | 0.18.1             |
 
 The TigerBeetle client protocol doesn't expose the server's release number. The app knows its own client version and reports a mismatch when the cluster evicts the client with *release too low* or *release too high*.
 
@@ -64,7 +64,7 @@ Prerequisites: Xcode 16.3+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 make open            # generate TBExplorer.xcodeproj and open it in Xcode
 ```
 
-Then press **⌘R**. The scheme's Run pre-action (`scripts/dev-cluster.sh`) makes sure a dev cluster is up on `127.0.0.1:3000` before the app launches. If nothing is listening, it downloads TigerBeetle 0.17.9, formats a data file, starts the replica in the background, and seeds it when the data file is new. The Debug app then connects to it automatically. The cluster keeps running after you stop the app. Pre-action output goes to `.tigerbeetle/dev-cluster.log`, since Xcode doesn't show it.
+Then press **⌘R**. The scheme's Run pre-action (`scripts/dev-cluster.sh`) makes sure a dev cluster is up on `127.0.0.1:3000` before the app launches. If nothing is listening, it downloads TigerBeetle 0.18.1, formats a data file, starts the replica in the background, and seeds it when the data file is new. The Debug app then connects to it automatically. The cluster keeps running after you stop the app. Pre-action output goes to `.tigerbeetle/dev-cluster.log`, since Xcode doesn't show it.
 
 From the terminal:
 

@@ -49,7 +49,7 @@ enum ReadOperation: UInt8 {
 /// Thin async wrapper over `tb_client`. Thread-safe; completions arrive on the client's own thread.
 public final class TBClient: Sendable {
     /// Release of the vendored `tb_client` library. Keep in sync with `Vendor/tigerbeetle/VERSION`.
-    public static let clientVersion = "0.17.9"
+    public static let clientVersion = "0.18.1"
 
     public static let defaultTimeout: Duration = .seconds(30)
 
