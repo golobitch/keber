@@ -3,6 +3,7 @@ import Foundation
 public enum ExportFormat: String, Sendable, CaseIterable {
     case csv
     case json
+    case ndjson
 
     public var fileExtension: String { rawValue }
 }
@@ -91,7 +92,7 @@ public struct JSONExportWriter: ExportWriter {
     /// The separator goes *before* each row but the first, which is what keeps the array valid
     /// without needing to know which row is last.
     public mutating func row(_ fields: [ExportField]) -> String {
-        let body = fields.map { "      \(Self.string($0.name)): \(Self.value($0.value))" }
+        let body = fields.map { "      " + Self.member($0) }
         let object = "    {\n" + body.joined(separator: ",\n") + "\n    }"
         defer { wroteRow = true }
         return (wroteRow ? ",\n" : "") + object
@@ -99,6 +100,10 @@ public struct JSONExportWriter: ExportWriter {
 
     public func tail() -> String {
         (wroteRow ? "\n" : "") + "  ]\n}\n"
+    }
+
+    fileprivate static func member(_ field: ExportField) -> String {
+        "\(string(field.name)): \(value(field.value))"
     }
 
     private static func value(_ value: ExportValue) -> String {
@@ -131,10 +136,22 @@ public struct JSONExportWriter: ExportWriter {
     }
 }
 
+/// One complete object per line, with the same field types and escaping as a JSON row.
+private struct NDJSONExportWriter: ExportWriter {
+    func head(columns: [String]) -> String { "" }
+
+    func row(_ fields: [ExportField]) -> String {
+        "{" + fields.map(JSONExportWriter.member).joined(separator: ", ") + "}\n"
+    }
+
+    func tail() -> String { "" }
+}
+
 public func exportWriter(_ format: ExportFormat, provenance: ExportProvenance) -> any ExportWriter {
     switch format {
     case .csv: CSVExportWriter()
     case .json: JSONExportWriter(provenance: provenance)
+    case .ndjson: NDJSONExportWriter()
     }
 }
 
@@ -146,7 +163,7 @@ public func exportText<Row: ExportRow>(
 ) -> String {
     var writer = exportWriter(format, provenance: provenance)
     // Columns come from a row of the same type, so the header always matches what follows. An
-    // empty export still names its columns, using a zero row.
+    // empty CSV or JSON export still names its columns, using a zero row.
     var out = writer.head(columns: (rows.first ?? Row.zero).columns(context))
     for row in rows { out += writer.row(row.fields(context)) }
     return out + writer.tail()
