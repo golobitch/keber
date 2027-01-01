@@ -3,6 +3,16 @@ import SwiftUI
 import TBKit
 import UniformTypeIdentifiers
 
+private extension ExportFormat {
+    var contentType: UTType {
+        switch self {
+        case .csv: .commaSeparatedText
+        case .json: .json
+        case .ndjson: UTType(filenameExtension: fileExtension, conformingTo: .plainText) ?? .plainText
+        }
+    }
+}
+
 /// What the user chose in the save panel.
 struct ExportChoice {
     let url: URL
@@ -43,11 +53,11 @@ enum ExportPanel {
         // The format drives the panel's type, so the extension follows the choice.
         options.onFormatChange = { [weak panel] format in
             guard let panel else { return }
-            panel.allowedContentTypes = [format == .csv ? .commaSeparatedText : .json]
+            panel.allowedContentTypes = [format.contentType]
             let base = (panel.nameFieldStringValue as NSString).deletingPathExtension
             panel.nameFieldStringValue = "\(base).\(format.fileExtension)"
         }
-        panel.allowedContentTypes = [options.format == .csv ? .commaSeparatedText : .json]
+        panel.allowedContentTypes = [options.format.contentType]
         panel.nameFieldStringValue = "\(suggestedName).\(options.format.fileExtension)"
 
         guard await panel.begin() == .OK, let url = panel.url else { return nil }
@@ -76,9 +86,10 @@ private struct ExportOptionsView: View {
             Picker("Format", selection: $options.format) {
                 Text("CSV").tag(ExportFormat.csv)
                 Text("JSON").tag(ExportFormat.json)
+                Text("NDJSON").tag(ExportFormat.ndjson)
             }
             .pickerStyle(.segmented)
-            .frame(width: 180)
+            .frame(width: 260)
 
             Toggle("Include formatted columns", isOn: $options.includeFormatted)
             Text("Amounts and ids are always written exactly. Formatted columns are extra, and only for ledgers with a currency or an override.")

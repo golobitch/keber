@@ -40,7 +40,7 @@ final class ExportSource {
     var canScan: Bool { payload.canScan }
 
     #if DEBUG
-    /// `-TBExport <loaded|all>:<csv|json>` writes into the app container, bypassing the save panel
+    /// `-TBExport <loaded|all>:<csv|json|ndjson>` writes into the app container, bypassing the save panel
     /// — the sandbox blocks writing anywhere else, and a panel cannot be clicked from a script.
     func debugExport(_ spec: String, session: Session) async -> URL? {
         let parts = spec.split(separator: ":").map(String.init)
@@ -97,7 +97,7 @@ struct ExportButton: View {
         } label: {
             Label("Export", systemImage: "square.and.arrow.up")
         }
-        .help("Export these rows as CSV or JSON")
+        .help("Export these rows as CSV, JSON or NDJSON")
         .disabled(source.job.isRunning)
     }
 
@@ -149,7 +149,7 @@ extension View {
     }
 }
 
-/// `-TBExport <kind>:<loaded|all>:<csv|json>`, e.g. `transfers:loaded:csv`. The kind has to match
+/// `-TBExport <kind>:<loaded|all>:<csv|json|ndjson>`, e.g. `transfers:loaded:csv`. The kind has to match
 /// the screen, since a navigation stack keeps the screens underneath the top one alive.
 struct DebugExportModifier: ViewModifier {
     let source: ExportSource

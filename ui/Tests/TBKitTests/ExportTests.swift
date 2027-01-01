@@ -77,6 +77,33 @@ struct ExportTests {
         }
     }
 
+    @Test func ndjsonWritesOneExactJSONRowPerLine() throws {
+        let format = try #require(ExportFormat(rawValue: "ndjson"))
+        #expect(format.fileExtension == "ndjson")
+        var metadata = usd
+        metadata.transferCodes["20"] = "first\n\"second\"\r\nthird"
+        let context = ExportContext(metadata: metadata, includeFormatted: true)
+        var large = transfer(id: .max, amount: .max)
+        large.userData128 = .max
+        let rows = [large, transfer(id: 2, amount: 0)]
+        let text = exportText(rows, format: format, context: context)
+        let lines = text.components(separatedBy: "\n")
+        #expect(lines.count == rows.count + 1)
+        #expect(lines.last == "")
+        let objects = try lines.dropLast().map {
+            try JSONSerialization.jsonObject(with: Data($0.utf8)) as! NSDictionary
+        }
+        let json = exportText(rows, format: .json, context: context)
+        let envelope = try JSONSerialization.jsonObject(with: Data(json.utf8)) as! [String: Any]
+        #expect(objects == (envelope["rows"] as! [NSDictionary]))
+        let first = try #require(objects.first)
+        #expect(first["id"] as? String == String(UInt128.max))
+        #expect(first["amount"] as? String == String(UInt128.max))
+        #expect(first["user_data_128"] as? String == String(UInt128.max))
+        #expect(first["code_label"] as? String == metadata.transferCodes["20"])
+        #expect(exportText([Transfer](), format: format, context: context).isEmpty)
+    }
+
     // MARK: formatted columns are opt-in
 
     @Test func formattedColumnsAreAbsentUnlessAsked() {
