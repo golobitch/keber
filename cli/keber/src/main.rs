@@ -84,6 +84,14 @@ fn parse_options() -> Result<Options, String> {
             }
             "--list-themes" => list_themes = true,
             "--report" => report = true,
+            "--version" => {
+                println!(
+                    "keber {} (tb_client {})",
+                    env!("CARGO_PKG_VERSION"),
+                    tbclient::CLIENT_VERSION
+                );
+                std::process::exit(0);
+            }
             "--help" | "-h" => {
                 println!("{HELP}");
                 std::process::exit(0);
@@ -114,6 +122,7 @@ keber — a read-only terminal browser for TigerBeetle
       --list-themes        every theme this binary knows
       --dump-theme [name]  print a theme as a file, to edit and keep
       --report             open a bug report with this build's versions filled in
+      --version            print the Keber and tb_client versions and exit
       --no-color           no colour at all; NO_COLOR does the same
       --dump [view]        render one frame as text and exit
                            accounts|transfers|ledgers|help|account:1015|transfer:100539
